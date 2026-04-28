@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market POS 1.1</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- GİRİŞ EKRANI -->
+<div id="login-screen" class="login-container">
+<div class="login-box">
+<div class="login-icon">🛒</div>
+<h1>Market POS 1.1</h1>
+<p>Giriş Yap</p>
+<input type="text" id="login-username" placeholder="Kullanıcı Adı" autocomplete="off">
+<input type="password" id="login-password" placeholder="Şifre">
+<button id="loginBtn">Giriş Yap</button>
+<div class="login-error" id="login-error"></div>
+</div>
+</div>
+
+<!-- KASA EKRANI -->
+<div id="pos-screen" style="display:none;">
+<header>
+<h1>🛒 Market POS 1.1</h1>
+<div class="header-right">
+<div id="notification-container" class="notification-container"></div>
+<span id="user-role-badge" class="role-badge">👤 Kasiyer</span>
+<span id="user-name-display"></span>
+<button id="logoutBtn">🚪 Çıkış</button>
+<button id="adminPanelBtn" style="display:none;">🔐 Admin Paneli</button>
+</div>
+</header>
+
+<div class="menu" id="category-menu"></div>
+
+<div class="search-bar-container">
+<div class="search-box">
+<span class="search-icon">🔍</span>
+<input type="text" id="searchProduct" placeholder="Ürün ara... (isim, kategori, barkod)" class="search-input">
+</div>
+<div class="barcode-box">
+<span class="barcode-icon">📊</span>
+<input type="text" id="barcodeInput" placeholder="Barkod okut veya gir..." class="barcode-input">
+<button id="barcodeSearchBtn">Ara</button>
+</div>
+</div>
+
+<main>
+<section class="products">
+<h2>📦 Ürünler <span id="searchResultCount" style="font-size:0.8rem;color:#666;"></span></h2>
+<div id="product-list"></div>
+</section>
+
+<section class="cart">
+<h2>🛍️ Sepet</h2>
+<div id="cart-list"></div>
+<div class="cart-total">Toplam: <span id="total">0</span> ₺</div>
+<div class="cash-info">
+<div>💰 Kasa: <span id="kasa">0</span> ₺</div>
+<div>📈 Bugün Ciro: <span id="today-ciro">0</span> ₺</div>
+<div>📉 Bugün Gider: <span id="today-gider">0</span> ₺</div>
+</div>
+<div class="button-group">
+<button id="paymentBtn">💳 Ödeme Al</button>
+<button id="expenseBtn">📉 Gider Gir</button>
+<button id="countOrderBtn" style="display:none;">📋 Sayım Emirleri</button>
+</div>
+</section>
+</main>
+</div>
+
+<!-- SAYIM EKRANI -->
+<div id="count-screen" style="display:none;">
+<header style="background: linear-gradient(135deg, #f39c12, #e67e22);">
+<h1>📋 Sayım Emri</h1>
+<button id="backToPosBtn">⬅ Kasa Ekranına Dön</button>
+</header>
+<div class="count-container">
+<div class="count-header">
+<h2>📦 Sayım No: <span id="count-id">-</span></h2>
+<p>Lütfen ürünlerin stoklarını sayın ve girin.</p>
+</div>
+<div id="count-products-list" class="count-products"></div>
+<div class="count-footer">
+<button id="submitCountBtn">✅ Sayımı Tamamla</button>
+<button id="cancelCountBtn">❌ İptal</button>
+</div>
+</div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="admin-screen" style="display:none;">
+<div class="admin-header">
+<button id="closeAdminBtn">⬅ Kasa Ekranına Dön</button>
+<button id="resetDefaultBtn" class="btn-danger">🔄 Sıfırla</button>
+</div>
+
+<div class="admin-section">
+<h3>👥 Kullanıcı Yönetimi</h3>
+<div class="form-group">
+<input type="text" id="new-username" placeholder="Kullanıcı Adı">
+<input type="password" id="new-user-password" placeholder="Şifre">
+<select id="new-user-role">
+<option value="user">👤 Kasiyer</option>
+<option value="admin">👑 Admin</option>
+</select>
+<button id="addUserBtn">➕ Ekle</button>
+</div>
+<div id="user-list-container"></div>
+</div>
+
+<div class="admin-section">
+<h3>📊 Finansal Durum</h3>
+<div class="stats-grid">
+<div class="stat-card stat-kasa"><h4>💰 Kasa</h4><div class="stat-value" id="admin-kasa">0</div></div>
+<div class="stat-card stat-ciro"><h4>📈 Toplam Ciro</h4><div class="stat-value" id="admin-ciro">0</div></div>
+<div class="stat-card stat-gider"><h4>📉 Toplam Gider</h4><div class="stat-value" id="admin-gider">0</div></div>
+</div>
+<div class="button-group">
+<button id="dailyReportBtn" class="btn-warning">📊 Gün Raporu</button>
+<button id="resetKasaBtn" class="btn-danger">🔄 Gün Sonu</button>
+</div>
+</div>
+
+<div class="admin-section">
+<h3>📋 Sayım Emirleri</h3>
+<div class="form-group">
+<select id="count-target-user" style="flex:2;"><option value="">Kasiyer Seçin</option></select>
+<button id="createCountBtn" class="btn-success">➕ Sayım Emri Oluştur</button>
+</div>
+<div id="count-orders-list"></div>
+</div>
+
+<div class="admin-section">
+<h3>📂 Kategori Yönetimi</h3>
+<div class="form-group">
+<input type="text" id="new-category-name" placeholder="Kategori adı">
+<input type="text" id="new-category-icon" placeholder="Emoji" style="width:80px">
+<button id="addCategoryBtn">Ekle</button>
+</div>
+<div id="category-list-container"></div>
+</div>
+
+<div class="admin-section">
+<h3>📦 Ürün Yönetimi</h3>
+<div class="form-group">
+<input type="text" id="new-product-name" placeholder="Ürün adı">
+<select id="new-product-category"></select>
+<button id="createProductBtn">Oluştur</button>
+</div>
+<div id="product-list-container"></div>
+</div>
+
+<div class="admin-section">
+<h3>📦 Stok Yönetimi</h3>
+<div class="form-group">
+<select id="stock-product"></select>
+<input type="number" id="stock-amount" placeholder="Adet" style="width:100px">
+<button id="addStockBtn">Ekle</button>
+</div>
+</div>
+</div>
+
+<!-- MODALLAR -->
+<div id="payment-modal" class="modal"><div class="modal-content"><h3>💳 Ödeme Al</h3><div class="modal-total">Toplam: <strong id="modal-total">0</strong> ₺</div><input type="number" id="payment-amount" placeholder="Ödeme Tutarı"><textarea id="payment-note" placeholder="Açıklama (Zorunlu)"></textarea><div class="modal-buttons"><button id="paymentConfirmBtn">Onayla</button><button id="paymentCloseBtn" class="btn-danger">İptal</button></div></div></div>
+<div id="expense-modal" class="modal"><div class="modal-content"><h3>📉 Gider Girişi</h3><input type="number" id="expense-amount" placeholder="Tutar"><textarea id="expense-note" placeholder="Açıklama (Zorunlu)"></textarea><div class="modal-buttons"><button id="expenseConfirmBtn">Kaydet</button><button id="expenseCloseBtn" class="btn-danger">İptal</button></div></div></div>
+<div id="edit-category-modal" class="modal"><div class="modal-content"><h3>✏️ Kategori Düzenle</h3><input type="text" id="edit-category-name" placeholder="Ad"><input type="text" id="edit-category-icon" placeholder="Emoji"><div class="modal-buttons"><button id="saveCategoryBtn">Kaydet</button><button id="cancelCategoryBtn" class="btn-danger">İptal</button></div></div></div>
+<div id="edit-product-modal" class="modal"><div class="modal-content"><h3>✏️ Ürün Düzenle</h3><input type="text" id="edit-product-name" placeholder="Ürün Adı"><select id="edit-product-category"></select><div class="modal-buttons"><button id="saveProductBtn">Kaydet</button><button id="cancelProductBtn" class="btn-danger">İptal</button></div></div></div>
+<div id="variant-modal" class="modal"><div class="modal-content"><h3 id="modal-title">Varyant</h3><input type="text" id="variant-size" placeholder="Boyut (örn: 33cl)"><input type="number" id="variant-price" placeholder="Fiyat (₺)"><input type="number" id="variant-stock" placeholder="Stok"><input type="text" id="variant-barcode" placeholder="Barkod (opsiyonel)"><div class="modal-buttons"><button id="saveVariantBtn">Kaydet</button><button id="cancelVariantBtn" class="btn-danger">İptal</button></div></div></div>
+<div id="count-detail-modal" class="modal"><div class="modal-content" style="max-width: 800px;"><h3>📊 Sayım Detayı</h3><div id="count-detail-content"></div><div class="modal-buttons"><button id="approveCountBtn" class="btn-success">✅ Onayla</button><button id="rejectCountBtn" class="btn-danger">❌ Reddet</button><button id="closeDetailBtn" class="btn-secondary">Kapat</button></div></div></div>
+
+<div id="modal-overlay"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
